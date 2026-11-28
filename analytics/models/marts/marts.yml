@@ -1,0 +1,150 @@
+models:
+  - name: dim_zones
+    description: >
+      Current-state dimension of NYC taxi zones published by the NYC Taxi and
+      Limousine Commission (TLC). Includes location identifiers and descriptive
+      borough, zone, and service-zone attributes from the latest valid zone
+      snapshot. One row per location_id.
+    columns:
+      - name: location_id
+        description: NYC taxi zone identifier and unique key for the zone.
+        data_tests:
+          - unique
+          - not_null
+      - name: borough
+        description: Borough associated with the taxi zone.
+      - name: borough_known_flag
+        description: Indicates whether the borough value is known.
+      - name: zone
+        description: Name of the NYC taxi zone.
+      - name: service_zone
+        description: Service-zone classification for the NYC taxi zone.
+
+  - name: fct_daily_revenue
+    description: >
+      Daily taxi activity and revenue aggregated by pickup date, pickup borough,
+      and payment type. Each row represents one combination of those three
+      dimensions.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - pickup_date
+              - pickup_borough
+              - payment_type_description
+    columns:
+      - name: pickup_date
+        description: Calendar date on which the trip was picked up.
+        data_tests:
+          - not_null
+      - name: pickup_borough
+        description: Borough containing the trip pickup location.
+        data_tests:
+          - not_null
+      - name: payment_type_description
+        description: Human-readable payment category recorded for the trip.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Credit Card', 'Cash', 'No Charge', 'Dispute', 'Unknown', 'Other']
+      - name: total_trips
+        description: Number of trips in the date, borough, and payment-type group.
+        data_tests:
+          - not_null
+          - non_negative
+      - name: total_passengers
+        description: Sum of the passenger counts recorded for trips in the group.
+      - name: total_miles
+        description: Sum of trip distances in miles, rounded to two decimal places.
+      - name: avg_duration_minutes
+        description: Average trip duration in minutes, rounded to two decimal places.
+      - name: total_fare_revenue
+        description: Sum of metered fare amounts in the dataset's currency.
+      - name: total_tip_revenue
+        description: Sum of tip amounts in the dataset's currency.
+      - name: total_revenue
+        description: Sum of total trip charges in the dataset's currency.
+        data_tests:
+          - not_null
+          - non_negative
+
+  - name: fct_trips
+    description: >
+      Incremental fact table containing enriched yellow taxi trips at the
+      individual-trip grain. Includes trip timing, pickup and dropoff zone
+      details, payment classification, passenger and distance measures, fare
+      components, and dbt load audit metadata. Rows are keyed by trip_id.
+    columns:
+      - name: trip_id
+        description: Stable hash-based identifier for the trip and unique row key.
+        data_tests:
+          - unique
+          - not_null
+      - name: vendor_id
+        description: Identifier of the taxi technology provider that recorded the trip.
+      - name: pickup_location_id
+        description: NYC taxi zone identifier for the pickup location.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_zones')
+                field: location_id
+      - name: dropoff_location_id
+        description: NYC taxi zone identifier for the dropoff location.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zones')
+                field: location_id
+      - name: pickup_at
+        description: Timestamp when the trip began.
+      - name: dropoff_at
+        description: Timestamp when the trip ended.
+      - name: trip_duration_minutes
+        description: Trip duration in minutes, calculated from pickup and dropoff timestamps and rounded to two decimal places.
+      - name: pickup_borough
+        description: Borough containing the pickup zone; null when the zone lookup does not match.
+      - name: pickup_zone
+        description: Name of the pickup taxi zone; null when the zone lookup does not match.
+      - name: dropoff_borough
+        description: Borough containing the dropoff zone; null when the zone lookup does not match.
+      - name: dropoff_zone
+        description: Name of the dropoff taxi zone; null when the zone lookup does not match.
+      - name: payment_type_description
+        description: Human-readable payment category mapped from the payment type ID.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Credit Card', 'Cash', 'No Charge', 'Dispute', 'Unknown', 'Other']
+      - name: passenger_count
+        description: Number of passengers recorded for the trip.
+      - name: trip_distance_miles
+        description: Trip distance in miles.
+      - name: fare_amount
+        description: Metered fare amount in the dataset's currency.
+      - name: tip_amount
+        description: Tip amount in the dataset's currency.
+      - name: tolls_amount
+        description: Total tolls paid for the trip, in the dataset's currency.
+      - name: improvement_surcharge
+        description: Improvement surcharge amount in the dataset's currency.
+      - name: congestion_surcharge
+        description: Congestion surcharge amount in the dataset's currency.
+      - name: airport_fee
+        description: Airport fee amount in the dataset's currency.
+      - name: cbd_congestion_fee
+        description: Central Business District congestion fee amount in the dataset's currency.
+      - name: total_amount
+        description: Total trip charge in the dataset's currency.
+      - name: extra_amount
+        description: Miscellaneous extra charges and surcharges in the dataset's currency.
+      - name: mta_tax
+        description: MTA tax amount in the dataset's currency.
+      - name: tip_percentage
+        description: Tip as a percentage of the fare, rounded to two decimal places; set to zero when the fare is not positive.
+      - name: dbt_loaded_at
+        description: Timestamp when dbt loaded the trip row into this model.
+      - name: dbt_invocation_id
+        description: Unique dbt invocation identifier associated with the load.

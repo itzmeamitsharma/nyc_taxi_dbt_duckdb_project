@@ -1,0 +1,57 @@
+sources:
+  - name: raw_nyc_taxi
+    description: >
+      Raw NYC Taxi and Limousine Commission (TLC) trip data loaded from local
+      Parquet files for the analytics project.
+    schema: "{{ target.schema }}_raw"
+    tables:
+      - name: yellow_tripdata
+        description: >
+          Raw yellow taxi trip records published by the NYC TLC. Each row
+          represents a trip and includes pickup and dropoff locations and
+          timestamps, trip attributes, and payment details.
+        config:
+          external_location: read_parquet('../data/raw/yellow_tripdata_*.parquet')
+        columns:
+          - name: VendorID
+            description: Identifier of the taxi technology provider that recorded the trip.
+          - name: tpep_pickup_datetime
+            description: Timestamp when the meter was engaged and the trip began.
+          - name: tpep_dropoff_datetime
+            description: Timestamp when the meter was disengaged and the trip ended.
+          - name: passenger_count
+            description: Number of passengers in the vehicle, as reported by the provider.
+          - name: trip_distance
+            description: Trip distance in miles reported by the taximeter.
+          - name: RatecodeID
+            description: Final rate code associated with the trip.
+          - name: store_and_fwd_flag
+            description: >
+              Indicates whether the trip record was stored in vehicle memory
+              before it was sent to the vendor.
+          - name: PULocationID
+            description: TLC Taxi Zone identifier for the trip pickup location.
+          - name: DOLocationID
+            description: TLC Taxi Zone identifier for the trip dropoff location.
+          - name: payment_type
+            description: Numeric code identifying how the passenger paid for the trip.
+          - name: fare_amount
+            description: Time-and-distance fare calculated by the meter.
+          - name: extra
+            description: Miscellaneous extras and surcharges.
+          - name: mta_tax
+            description: Tax collected in accordance with MTA regulations.
+          - name: tip_amount
+            description: Tip amount recorded automatically or entered by credit card.
+          - name: tolls_amount
+            description: Total amount of tolls paid during the trip.
+          - name: improvement_surcharge
+            description: Improvement surcharge assessed on trips.
+          - name: total_amount
+            description: Total amount charged to passengers, excluding cash tips.
+          - name: congestion_surcharge
+            description: Surcharge collected for trips in the congestion zone.
+          - name: Airport_fee
+            description: Fee collected for trips to or from LaGuardia or John F. Kennedy airports.
+          - name: cbd_congestion_fee
+            description: Congestion fee collected for trips in the Central Business District.

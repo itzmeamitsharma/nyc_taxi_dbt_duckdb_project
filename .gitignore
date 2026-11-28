@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Duckdb Database files
+# local database + downloaded raw data 
+db/ 
+*.duckdb
+*.duckdb.wal
+logs/
+data/
+
+# Editor directories and files
+.vscode/

@@ -1,0 +1,83 @@
+models:
+  - name: stg_taxi_zones
+    description: >
+      Cleaned lookup of NYC taxi zones published by the NYC Taxi and Limousine
+      Commission (TLC), with normalized location identifiers and an explicit
+      flag indicating whether each borough is known. One row per taxi zone.
+    columns:
+      - name: location_id
+        description: NYC taxi zone identifier from the NYC Taxi and Limousine Commission zone lookup.
+        data_tests:
+          - unique
+          - not_null
+      - name: zone
+        description: Name of the NYC taxi zone from the NYC Taxi and Limousine Commission zone lookup.
+      - name: service_zone
+        description: Service-zone classification assigned to the NYC taxi zone in the zone lookup.
+      - name: borough
+        description: >
+          Borough associated with the taxi zone. Missing, Unknown, and N/A
+          source values are normalized to Out of NYC.
+      - name: borough_known_flag
+        description: >
+          True when the source borough is present and not Unknown or N/A;
+          otherwise false.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+
+  - name: stg_yellow_trips
+    description: >
+      Cleaned and deduplicated NYC yellow taxi trip records. Invalid trips
+      without timestamps, with dropoff before pickup, or with nonpositive
+      distance or fare are excluded. One row per generated trip identifier.
+    data_tests:
+      - dbt_utils.at_least_one:
+          column_name: trip_id
+    columns:
+      - name: trip_sk
+        description: Surrogate key generated from the vendor, trip timestamps, location IDs, and fare amount.
+      - name: trip_id
+        description: Deterministic hash identifier generated from the trip's vendor, timestamps, location IDs, and fare amount.
+      - name: vendor_id
+        description: Identifier of the taxi technology provider that recorded the trip.
+      - name: rate_code_id
+        description: NYC taxi rate code identifier recorded for the trip.
+      - name: pickup_location_id
+        description: NYC taxi zone identifier for the trip pickup location.
+      - name: dropoff_location_id
+        description: NYC taxi zone identifier for the trip dropoff location.
+      - name: pickup_at
+        description: Timestamp when the trip began.
+      - name: dropoff_at
+        description: Timestamp when the trip ended.
+      - name: passenger_count
+        description: Number of passengers recorded for the trip; null source values are defaulted to 1.
+      - name: trip_distance_miles
+        description: Trip distance in miles.
+      - name: store_and_fwd_flag
+        description: Indicates whether the trip record was held in vehicle memory before being sent to the vendor.
+      - name: payment_type_id
+        description: NYC taxi payment type identifier recorded for the trip.
+      - name: fare_amount
+        description: Metered fare amount in the dataset's currency.
+      - name: extra_amount
+        description: Miscellaneous extra charges and surcharges in the dataset's currency.
+      - name: mta_tax
+        description: MTA tax amount in the dataset's currency.
+      - name: tip_amount
+        description: Tip amount in the dataset's currency.
+      - name: tolls_amount
+        description: Total tolls paid for the trip, in the dataset's currency.
+      - name: improvement_surcharge
+        description: Improvement surcharge amount in the dataset's currency.
+      - name: congestion_surcharge
+        description: Congestion surcharge amount in the dataset's currency.
+      - name: airport_fee
+        description: Airport fee amount in the dataset's currency.
+      - name: cbd_congestion_fee
+        description: Central Business District congestion fee amount in the dataset's currency.
+      - name: total_amount
+        description: Total trip charge in the dataset's currency.

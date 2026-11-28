@@ -1,0 +1,61 @@
+models:
+  - name: int_trips_enriched
+    description: >
+      Enriches staged yellow taxi trips with pickup and dropoff zone details,
+      a human-readable payment type, and derived trip duration and tip
+      percentage metrics. Retains the trip-level grain of stg_yellow_trips.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_yellow_trips')
+    columns:
+      - name: trip_id
+        description: Stable hash-based identifier for the staged taxi trip.
+      - name: vendor_id
+        description: Identifier of the taxi technology provider that recorded the trip.
+      - name: pickup_at
+        description: Timestamp when the trip began.
+      - name: dropoff_at
+        description: Timestamp when the trip ended.
+      - name: trip_duration_minutes
+        description: Trip duration in minutes, calculated from pickup and dropoff timestamps and rounded to two decimal places.
+      - name: pickup_location_id
+        description: NYC taxi zone identifier for the pickup location.
+      - name: pickup_borough
+        description: Borough containing the pickup zone; null when the pickup zone does not match the zone lookup.
+      - name: pickup_zone
+        description: Name of the pickup taxi zone; null when the pickup zone does not match the zone lookup.
+      - name: dropoff_location_id
+        description: NYC taxi zone identifier for the dropoff location.
+      - name: dropoff_borough
+        description: Borough containing the dropoff zone; null when the dropoff zone does not match the zone lookup.
+      - name: dropoff_zone
+        description: Name of the dropoff taxi zone; null when the dropoff zone does not match the zone lookup.
+      - name: payment_type_description
+        description: Human-readable payment category mapped from the payment type ID, with unlisted IDs categorized as Other.
+      - name: passenger_count
+        description: Number of passengers recorded for the trip.
+      - name: trip_distance_miles
+        description: Trip distance in miles.
+      - name: fare_amount
+        description: Metered fare amount in the dataset's currency.
+      - name: tip_amount
+        description: Tip amount in the dataset's currency.
+      - name: tolls_amount
+        description: Total tolls paid for the trip, in the dataset's currency.
+      - name: improvement_surcharge
+        description: Improvement surcharge amount in the dataset's currency.
+      - name: congestion_surcharge
+        description: Congestion surcharge amount in the dataset's currency.
+      - name: airport_fee
+        description: Airport fee amount in the dataset's currency.
+      - name: cbd_congestion_fee
+        description: Central Business District congestion fee amount in the dataset's currency.
+      - name: total_amount
+        description: Total trip charge in the dataset's currency.
+      - name: extra_amount
+        description: Miscellaneous extra charges and surcharges in the dataset's currency.
+      - name: mta_tax
+        description: MTA tax amount in the dataset's currency.
+      - name: tip_percentage
+        description: Tip as a percentage of the fare, rounded to two decimal places; set to zero when the fare is not positive.

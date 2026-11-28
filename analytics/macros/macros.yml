@@ -1,0 +1,15 @@
+macros:
+  - name: generate_schema_name
+    description: >
+      Override of dbt's built-in: the else-branch returns the declared schema
+      name exactly, instead of gluing it onto the profile schema
+      (default_staging → staging). Environments separate by catalog, so the
+      glue serves no purpose here. The name must match the built-in exactly —
+      that is what makes it an override.
+    arguments:
+      - name: custom_schema_name
+        type: string
+        description: The schema declared in config/dbt_project.yml, if any.
+      - name: node
+        type: any
+        description: The model being built (unused; kept for the built-in's signature).
