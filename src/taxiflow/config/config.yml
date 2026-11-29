@@ -1,5 +1,5 @@
 paths:
-  duckdb_path: "./db/dev.duckdb"
+  duckdb_path: "./db/prod.duckdb"
   seed_zone_path: "seeds/taxi_zone_lookup.csv"
   raw_data_dir: "data/raw"
   run_results_path: "analytics/target/run_results.json"
