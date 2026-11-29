@@ -1,0 +1,70 @@
+name: NYC Taxi dbt & duckdb Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      as_of:
+        description: "Download Parquet files through DD-MM-YYYY, MM-YYYY, or YYYY (defaults to the current month)"
+        required: false
+        default: ""
+        type: string
+      full_refresh:
+        description: "Run dbt build with --full-refresh?"
+        required: false
+        default: false
+        type: boolean
+
+
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+      - name: Set up uv 
+        uses: astral-sh/setup-uv@v5
+        run: uv sync
+
+      - name: Execute taxiflow pipeline
+        env:
+          AS_OF: ${{ inputs.as_of }}
+          FULL_REFRESH: ${{ inputs.full_refresh }}
+        run: |
+          if [ -z "$AS_OF" ]; then
+            AS_OF="$(date +'%m-%Y')"
+          fi
+
+          FLAGS=""
+          FLAGS="$FLAGS --profile-dir ci --no-email"
+
+          FLAGS="$FLAGS --as-of $AS_OF"
+
+          if [ "$FULL_REFRESH" = "true" ]; then
+            FLAGS="$FLAGS --full-refresh"
+          fi
+
+          echo "Executing: taxiflow run $FLAGS"
+          taxiflow run $FLAGS
+        working-directory: analytics
+
+      - name: Verify DuckDB warehouse
+        run: |
+          test -s db/prod.duckdb
+
+      - name: Publish DuckDB to GitHub Release (latest)
+        run: |
+          gh release create warehouse --notes "Warehouse — auto-built by dbt" || true
+          gh release upload warehouse data/prod.duckdb --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

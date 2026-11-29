@@ -40,6 +40,7 @@ def cli(ctx: click.Context) -> None:
 @click.option("--dry-run", is_flag=True, help="Preview actions without downloading or modifying data")
 @click.option("--invoke-dashboard", is_flag=True, help="Invoke the Streamlit dashboard")
 @click.option("--static-run", is_flag=True, help="Skip all downloads and run with files already in the repository")
+@click.option("--profile-dir", default=None, help="Directory containing the dbt profiles.yml file")
 @click.pass_obj
 def run(
     config: Config,
@@ -50,6 +51,7 @@ def run(
     dry_run: bool,
     invoke_dashboard: bool,
     static_run: bool,
+    profile_dir: str | None,
 ) -> None:
     """Sync inputs and execute dbt build, or use existing repository files with --static-run."""
     downloader.config = config
@@ -61,7 +63,12 @@ def run(
         as_of = as_of or datetime.now().strftime("%m-%Y")
         as_of = downloader.sync_trips_as_of(as_of, dry_run=dry_run)
 
-    success, duration = runner.run(full_refresh=full_refresh, select=select, dry_run=dry_run)
+    success, duration = runner.run(
+        full_refresh=full_refresh,
+        select=select,
+        dry_run=dry_run,
+        profile_dir=profile_dir,
+    )
     if dry_run:
         console.print(f"[cyan]Pipeline data through:[/cyan] {as_of}")
         return

@@ -12,11 +12,19 @@ class Runner:
         """Initialize the dbt runner output console."""
         self.console = Console()
 
-    def run(self, full_refresh: bool = False, select: str | None = None, dry_run: bool = False) -> tuple[bool, float]:
+    def run(
+        self,
+        full_refresh: bool = False,
+        select: str | None = None,
+        dry_run: bool = False,
+        profile_dir: str | None = None,
+    ) -> tuple[bool, float]:
         """Build the dbt project and return success status and elapsed seconds."""
         project_dir = Path("analytics").resolve()
         cmd = ["dbt", "build"]
         cmd.extend(["--project-dir", str(project_dir)])
+        if profile_dir is not None:
+            cmd.extend(["--profiles-dir", profile_dir])
         if full_refresh:
             cmd.append("--full-refresh")
         if select:
@@ -32,8 +40,11 @@ class Runner:
         duration = round((datetime.now() - start).total_seconds(), 2)
 
         # Refresh manifest metadata after the build so auditing uses the latest dbt artifacts.
+        parse_cmd = ["dbt", "parse", "--project-dir", str(project_dir)]
+        if profile_dir is not None:
+            parse_cmd.extend(["--profiles-dir", profile_dir])
         subprocess.run(
-            ["dbt", "parse", "--project-dir", str(project_dir)],
+            parse_cmd,
             capture_output=True,
             cwd=project_dir,
         )
