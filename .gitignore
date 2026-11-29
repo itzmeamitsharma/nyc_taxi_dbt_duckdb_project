@@ -11,7 +11,6 @@ wheels/
 
 # Duckdb Database files
 # local database + downloaded raw data 
-db/ 
 *.duckdb
 *.duckdb.wal
 logs/
