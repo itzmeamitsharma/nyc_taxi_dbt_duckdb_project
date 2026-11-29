@@ -67,6 +67,18 @@ The project includes dbt schema tests and singular SQL tests. Examples include:
 
 Run `dbt build` to build the project resources and execute their associated tests.
 
+## Docs
+
+Structure, tests, and column descriptions were written along the way — the docs site is a rendering of work already done:
+
+**→ [amitsharma.github.io/nyc_taxi_dbt_duckdb_docs/](https://itzmeamitsharma.github.io/nyc_taxi_dbt_duckdb_project/)**
+
+The site shows:
+
+- The full **lineage graph**
+- **Model and column descriptions** from the YAMLs
+- Which columns carry **tests**
+
 ## Dashboard
 
 The Streamlit app reads the local DuckDB development warehouse and provides borough filters, key performance indicators, a daily revenue trend, and a trip-volume breakdown by payment type.
