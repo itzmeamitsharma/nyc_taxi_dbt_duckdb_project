@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       as_of:
-        description: "Download Parquet files through DD-MM-YYYY, MM-YYYY, or YYYY (defaults to the current month)"
+        description: "Download Parquet files through DD-MM-YYYY, MM-YYYY, or YYYY"
         required: false
         default: "02-2026"
         type: string
@@ -46,13 +46,10 @@ jobs:
           AS_OF: ${{ inputs.as_of }}
           FULL_REFRESH: ${{ inputs.full_refresh }}
         run: |
-          if [ -z "$AS_OF" ]; then
-            AS_OF="$(date +'%m-%Y')"
-          fi
+          AS_OF="${AS_OF:-02-2026}"
 
           FLAGS=""
           FLAGS="$FLAGS --profile-dir $GITHUB_WORKSPACE/ci --no-email"
-
           FLAGS="$FLAGS --as-of $AS_OF"
 
           if [ "$FULL_REFRESH" = "true" ]; then
