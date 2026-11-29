@@ -6,7 +6,7 @@ on:
       as_of:
         description: "Download Parquet files through DD-MM-YYYY, MM-YYYY, or YYYY (defaults to the current month)"
         required: false
-        default: "04-2026"
+        default: "02-2026"
         type: string
       full_refresh:
         description: "Run dbt build with --full-refresh?"

@@ -11,7 +11,7 @@ The project is designed to be runnable locally and through GitHub Actions. Pytho
 
 ## Architecture
 
-![Taxiflow pipeline architecture](img/architecture_v2.png)
+![Taxiflow pipeline architecture](img/architecture.png)
 
 The pipeline moves data through these stages:
 

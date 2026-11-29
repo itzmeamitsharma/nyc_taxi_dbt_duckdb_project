@@ -16,10 +16,10 @@ seeds:
 models:
   analytics:
     staging:
-      +materialized: view
+      +materialized: table
       +schema: staging
     intermediate:
-      +materialized: ephemeral
+      +materialized: view
       +schema: intermediate
     marts:
       +materialized: table
