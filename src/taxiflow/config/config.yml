@@ -1,0 +1,20 @@
+paths:
+  duckdb_path: "./db/dev.duckdb"
+  seed_zone_path: "seeds/taxi_zone_lookup.csv"
+  raw_data_dir: "data/raw"
+  run_results_path: "analytics/target/run_results.json"
+  dbt_manifest_path: "analytics/target/manifest.json"
+
+sources:
+  zone_url: "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+  trip_base_url: "https://d37ci6vzurychx.cloudfront.net/trip-data"
+
+downloads:
+  file_prefix: "yellow_tripdata_"
+  request_timeout_sec: 60
+  chunk_size_bytes: 8192
+
+smtp:
+  host: "localhost"
+  port: 1025
+  recipient: "dev@localhost"

@@ -15,7 +15,7 @@ db/
 *.duckdb
 *.duckdb.wal
 logs/
-data/
+yellow_tripdata_*.parquet
 
 # Editor directories and files
 .vscode/
