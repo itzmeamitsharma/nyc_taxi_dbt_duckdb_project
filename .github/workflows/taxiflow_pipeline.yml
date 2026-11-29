@@ -32,8 +32,13 @@ jobs:
 
       - name: Set up Python
         uses: actions/setup-python@v5
-      - name: Set up uv 
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
         uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
         run: uv sync
 
       - name: Execute taxiflow pipeline
@@ -46,7 +51,7 @@ jobs:
           fi
 
           FLAGS=""
-          FLAGS="$FLAGS --profile-dir ci --no-email"
+          FLAGS="$FLAGS --profile-dir $GITHUB_WORKSPACE/ci --no-email"
 
           FLAGS="$FLAGS --as-of $AS_OF"
 
@@ -55,8 +60,7 @@ jobs:
           fi
 
           echo "Executing: taxiflow run $FLAGS"
-          taxiflow run $FLAGS
-        working-directory: analytics
+          uv run taxiflow run $FLAGS
 
       - name: Verify DuckDB warehouse
         run: |
@@ -65,6 +69,6 @@ jobs:
       - name: Publish DuckDB to GitHub Release (latest)
         run: |
           gh release create warehouse --notes "Warehouse — auto-built by dbt" || true
-          gh release upload warehouse data/prod.duckdb --clobber
+          gh release upload warehouse db/prod.duckdb --clobber
         env:
           GH_TOKEN: ${{ github.token }}
